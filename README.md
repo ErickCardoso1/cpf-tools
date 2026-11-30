@@ -2,6 +2,10 @@
 
 Gerador e validador de CPF com o algoritmo oficial de módulo 11, feito em **Python + Flask** e hospedado no **Render**.
 
+**Acesse online:** [cpf-tools.onrender.com](https://cpf-tools.onrender.com/)
+
+> O plano gratuito do Render "dorme" sem acesso, então o primeiro carregamento pode levar cerca de um minuto.
+
 ## Funcionalidades
 
 - **Gerar CPF** válido, individual ou em lote (até 100).
