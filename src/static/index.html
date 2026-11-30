@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gerador de CPF · Erick Cardoso</title>
+  <meta name="description" content="Gere e valide CPFs fictícios com o algoritmo oficial de módulo 11. Geração em lote, filtro por UF e exportação em TXT e CSV.">
+  <meta name="theme-color" content="#08090c">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="https://erickcardoso.dev" aria-label="Voltar para erickcardoso.dev">
+      <span class="brand__name">Erick Cardoso</span>
+      <span class="brand__path">/ gerador-de-cpf</span>
+    </a>
+    <a class="btn btn--ghost btn--sm" href="https://github.com/ErickCardoso1/cpf-tools" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg>
+      Código
+    </a>
+  </header>
+
+  <main class="page">
+    <section class="intro">
+      <h1>Gerador de CPF</h1>
+      <p class="lead">Gere e valide CPFs com o algoritmo oficial de módulo 11.
+        Ideal para testes de software, QA e desenvolvimento.</p>
+    </section>
+
+    <section class="card" aria-label="Gerador e validador de CPF">
+      <div class="tabs" role="tablist" aria-label="Modo">
+        <button class="tab" role="tab" id="tab-gerar" aria-controls="painel-gerar" aria-selected="true">Gerar</button>
+        <button class="tab" role="tab" id="tab-validar" aria-controls="painel-validar" aria-selected="false" tabindex="-1">Validar</button>
+        <button class="tab" role="tab" id="tab-calculo" aria-controls="painel-calculo" aria-selected="false" tabindex="-1">Como funciona</button>
+      </div>
+
+      <!-- Gerar -->
+      <div class="panel" role="tabpanel" id="painel-gerar" aria-labelledby="tab-gerar">
+        <form id="form-gerar" class="controls" novalidate>
+          <label class="field">
+            <span class="field__label">UF de emissão</span>
+            <span class="select">
+              <select id="uf" name="uf"><option value="">Qualquer UF</option></select>
+            </span>
+          </label>
+          <div class="field">
+            <label class="field__label" for="qtd">Quantidade</label>
+            <div class="stepper">
+              <button type="button" class="stepper__btn" data-step="-1" aria-label="Diminuir quantidade">−</button>
+              <input id="qtd" name="qtd" type="number" inputmode="numeric" min="1" max="100" value="1">
+              <button type="button" class="stepper__btn" data-step="1" aria-label="Aumentar quantidade">+</button>
+            </div>
+          </div>
+          <label class="switch">
+            <input id="pontuacao" type="checkbox" checked>
+            <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+            <span>Com pontuação</span>
+          </label>
+          <button class="btn btn--primary btn--block" type="submit" id="btn-gerar">
+            <span class="btn__label">Gerar CPF</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </form>
+
+        <div class="result" id="resultado" aria-live="polite">
+          <div class="result__main">
+            <output class="result__cpf" id="cpf-principal">···.···.···-··</output>
+            <button class="btn btn--primary btn--sm" type="button" data-copy-main>
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-8A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16H8" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              Copiar
+            </button>
+          </div>
+          <div class="chips" id="chips"></div>
+        </div>
+
+        <div class="batch" id="lote" hidden>
+          <div class="batch__head">
+            <span class="mono-label" id="lote-titulo">Lote</span>
+            <div class="batch__actions">
+              <button class="btn btn--ghost btn--sm" type="button" id="copiar-todos">Copiar todos</button>
+              <button class="btn btn--ghost btn--sm" type="button" id="baixar-txt">.txt</button>
+              <button class="btn btn--ghost btn--sm" type="button" id="baixar-csv">.csv</button>
+            </div>
+          </div>
+          <ol class="batch__list" id="lote-lista"></ol>
+        </div>
+      </div>
+
+      <!-- Validar -->
+      <div class="panel" role="tabpanel" id="painel-validar" aria-labelledby="tab-validar" hidden>
+        <form id="form-validar" class="validate" novalidate>
+          <label class="field">
+            <span class="field__label">CPF para validar</span>
+            <input class="input input--mono" id="cpf-entrada" name="cpf" autocomplete="off" inputmode="numeric"
+                   maxlength="18" placeholder="000.000.000-00" required>
+          </label>
+          <button class="btn btn--primary" type="submit" id="btn-validar"><span class="btn__label">Validar</span></button>
+        </form>
+        <p class="hint" id="validacao-dica">Cole um CPF com ou sem pontuação e pressione Enter.</p>
+        <div class="verdict" id="veredito" aria-live="polite" hidden></div>
+      </div>
+
+      <!-- Como funciona -->
+      <div class="panel" role="tabpanel" id="painel-calculo" aria-labelledby="tab-calculo" hidden>
+        <p class="prose">Os <strong>9 primeiros dígitos</strong> formam a base do CPF, e o 9º indica a região fiscal de emissão.
+          Os <strong>2 últimos</strong> são verificadores: cada um é a soma dos dígitos anteriores multiplicados por pesos
+          decrescentes. Se o resto da divisão por 11 for menor que 2, o dígito é 0; senão, é 11 − resto.</p>
+        <div class="code">
+          <div class="code__bar"><span class="code__dots"><i></i><i></i><i></i></span><span>calculo.py</span></div>
+          <pre id="calculo"></pre>
+        </div>
+      </div>
+    </section>
+
+    <p class="disclaimer">Os CPFs gerados são fictícios, criados apenas pelo cálculo dos dígitos verificadores,
+      e servem exclusivamente para testes de software.</p>
+  </main>
+
+  <footer class="footer">
+    <span>Feito por <a href="https://erickcardoso.dev">Erick Cardoso</a></span>
+    <span class="footer__sep" aria-hidden="true">·</span>
+    <a href="https://github.com/ErickCardoso1/cpf-tools" target="_blank" rel="noopener">Código no GitHub</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

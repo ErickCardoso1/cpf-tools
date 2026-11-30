@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Ferramentas locais
+.claude/
+.vscode/
+.idea/
+
+# Streamlit (segredos locais)
+.streamlit/secrets.toml
